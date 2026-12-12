@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#FF6F0F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>당근 B2B/소상공인 콜드콜 워크스테이션</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <span class="logo-badge">🥕</span>
+        <div>
+          <h1>당근 콜드콜 6H 워크스테이션</h1>
+          <p class="subtitle">지역·업종 타겟 발굴 &amp; 원클릭 리서치 · 6시간 집중 세션</p>
+        </div>
+      </div>
+      <button id="installBtn" class="btn-outline hidden" title="앱 설치">📲 앱 설치</button>
+    </div>
+
+    <!-- 6-Hour Sprint Tracker -->
+    <div class="sprint-bar">
+      <div class="sprint-info">
+        <span class="sprint-label">⏱️ 오늘의 6시간(360분) 콜드콜 목표</span>
+        <strong id="timerDisplay">06:00:00</strong>
+      </div>
+      <div class="sprint-controls">
+        <button id="timerToggleBtn" class="btn-primary-sm">▶ 시작</button>
+        <button id="timerResetBtn" class="btn-ghost-sm">초기화</button>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-item">
+          <span class="kpi-num" id="kpiTotal">0</span>
+          <span class="kpi-txt">발굴 리스트</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-num" id="kpiCalled">0</span>
+          <span class="kpi-txt">통화 완료</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-num highlight" id="kpiInterested">0</span>
+          <span class="kpi-txt">제안/미팅 성사</span>
+        </div>
+        <div class="kpi-item">
+          <span class="kpi-num" id="kpiGoalRate">0%</span>
+          <span class="kpi-txt">일 목표(40콜)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Step 1: Region & Target Search Engine -->
+    <section class="card search-card">
+      <div class="card-header">
+        <h2>1. 지역·업종 검색 &amp; 당근 광고 적합 업체 추천</h2>
+        <span class="badge-tip">타겟 유형 선택 후 즉시 외부 DB 연동</span>
+      </div>
+
+      <div class="target-tabs" role="tablist">
+        <button class="tab-btn active" data-type="local">🏪 동네 소상공인 (지역광고·비즈프로필)</button>
+        <button class="tab-btn" data-type="b2b">🏢 스타트업·프랜차이즈·기업 (브랜드 광고)</button>
+      </div>
+
+      <div class="search-grid">
+        <div class="field-group">
+          <label for="regionInput">타겟 지역 (시/구/동·상권)</label>
+          <input type="text" id="regionInput" placeholder="예: 성남시 분당구 정자동, 강남역, 판교" value="성남시 분당구 정자동" />
+        </div>
+        <div class="field-group">
+          <label for="categoryInput">업종 / 키워드</label>
+          <input type="text" id="categoryInput" placeholder="예: 필라테스, 카페, 인테리어, D2C 뷰티" value="필라테스" />
+        </div>
+        <div class="field-action">
+          <button id="recommendBtn" class="btn-primary">🔍 추천 업종 &amp; 리서치 링크 생성</button>
+        </div>
+      </div>
+
+      <!-- Quick Region Presets -->
+      <div class="preset-row">
+        <span class="preset-title">추천 핵심 상권:</span>
+        <button class="chip" data-region="성남시 분당구 정자동" data-cat="필라테스">분당 정자동 · 필라테스</button>
+        <button class="chip" data-region="서울 강남구 역삼동" data-cat="피부과">강남 역삼동 · 병의원</button>
+        <button class="chip" data-region="서울 마포구 연남동" data-cat="카페 베이커리">마포 연남동 · F&amp;B</button>
+        <button class="chip" data-region="경기 성남시 판교" data-cat="스타트업 SaaS">판교 · 스타트업(B2B)</button>
+        <button class="chip" data-region="서울 송파구 잠실동" data-cat="수학 영어학원">송파 잠실 · 학원가</button>
+      </div>
+
+      <!-- Recommended Sub-niches & Deep-link Research Hub -->
+      <div id="researchHub" class="research-hub">
+        <!-- Dynamically populated -->
+      </div>
+    </section>
+
+    <!-- Step 2: Quick Lead Registration + 1-Minute Pre-Call Checklist -->
+    <section class="card lead-form-card">
+      <div class="card-header">
+        <h2>2. 콜드콜 타겟 등록 &amp; 1분 사전 분석 메모</h2>
+        <button id="loadSampleBtn" class="btn-ghost-sm">+ 샘플 리스트 채우기</button>
+      </div>
+
+      <form id="leadForm" class="lead-form">
+        <div class="form-row">
+          <input type="text" id="bizName" placeholder="업체명 (예: 정자 바른필라테스)" required />
+          <input type="tel" id="bizPhone" placeholder="전화번호 (예: 031-711-0000)" required />
+          <select id="bizSegment">
+            <option value="소상공인">소상공인 (지역광고)</option>
+            <option value="프랜차이즈/기업">프랜차이즈/기업 (브랜드)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <input type="text" id="bizPainPoint" placeholder="사전 분석 훅(Hook) 메모: 예) 플레이스 최근 리뷰 2개월 공백 / 시리즈A 투자 유치 등" />
+          <select id="bestTimeSlot">
+            <option value="10:00~11:30 (오전 오픈 직후)">10:00~11:30 (오전 오픈/마케팅팀)</option>
+            <option value="14:00~16:30 (브레이크타임/한가한 시간)">14:00~16:30 (소상공인 골든타임)</option>
+            <option value="16:30~18:00 (저녁 피크 전/퇴근 전)">16:30~18:00 (피크 전 마지막 타임)</option>
+          </select>
+          <button type="submit" class="btn-primary">+ 리스트 추가</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Step 3: 6-Hour Cold-Calling Queue & Live Script Drawer -->
+    <section class="card queue-card">
+      <div class="card-header">
+        <h2>3. 6시간 콜드콜 실행 큐 (CRM)</h2>
+        <div class="queue-actions">
+          <select id="filterStatus">
+            <option value="ALL">전체 상태 보기</option>
+            <option value="PENDING">대기중 (미통화)</option>
+            <option value="INTERESTED">관심/소개서 발송</option>
+            <option value="CALLBACK">재통화 예약</option>
+            <option value="REJECTED">거절/부재</option>
+          </select>
+          <button id="exportCsvBtn" class="btn-outline-sm">📥 CSV 내보내기</button>
+        </div>
+      </div>
+
+      <div id="leadList" class="lead-list">
+        <!-- Leads rendered here -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Call & Script Modal -->
+  <div id="callModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <span id="modalBadge" class="badge-orange">소상공인</span>
+          <h3 id="modalBizName">업체명</h3>
+          <p id="modalPhone" class="modal-phone">010-0000-0000</p>
+        </div>
+        <button id="closeModalBtn" class="btn-close" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="analysis-box">
+          <strong>🔎 사전 기업·매장 분석 메모:</strong>
+          <p id="modalPainPoint">메모 없음</p>
+        </div>
+
+        <div class="script-box">
+          <div class="script-header">
+            <strong>🗣️ 맞춤형 당근 콜드콜 오프닝 스크립트</strong>
+            <button id="copyScriptBtn" class="btn-ghost-sm">📋 복사</button>
+          </div>
+          <pre id="modalScript" class="script-text"></pre>
+        </div>
+
+        <div class="call-action-bar">
+          <a id="directDialLink" href="tel:" class="btn-call">📞 바로 전화 걸기</a>
+        </div>
+
+        <div class="outcome-section">
+          <label>통화 결과 기록:</label>
+          <div class="outcome-btns">
+            <button class="outcome-btn" data-status="INTERESTED">✅ 관심 있음 (제안서/미팅)</button>
+            <button class="outcome-btn" data-status="CALLBACK">🔄 부재중 / 재통화</button>
+            <button class="outcome-btn" data-status="REJECTED">❌ 거절 / 니즈 없음</button>
+          </div>
+          <textarea id="modalNote" rows="2" placeholder="통화 후 담당자 성함, 이메일, 다음 액션 메모..."></textarea>
+          <button id="saveOutcomeBtn" class="btn-primary full-width">저장 및 다음 업체로 이동</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>당근비즈니스 B2B·소상공인 콜드콜 워크스테이션 PWA · 오프라인 지원 &amp; 로컬 자동저장</p>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
